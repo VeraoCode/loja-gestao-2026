@@ -1,84 +1,108 @@
-// script.js - Refatorado para Modernidade e Performance
+// script.js - Versão Segura e Refatorada
+
+// Inicialização com Config
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+const state = { 
+    products: [], 
+    cart: [], 
+    selectedFiles: [],
+    current: null 
+};
 
 const app = {
-    // 1. Carregamento com tratamento de erro robusto
     load: async () => {
-        if (!sb) {
-            app.showStatusBar("⚠️ Sistema offline. Contacte o suporte.", "err");
-            return;
+        const { data, error } = await sb.from('products').select('*');
+        if(!error) { 
+            state.products = data || []; 
+            app.render(state.products); 
         }
-
-        try {
-            // Mostra um estado de "loading" visual se necessário
-            const { data, error } = await sb
-                .from('products')
-                .select('*')
-                .order('name', { ascending: true });
-
-            if (error) throw error;
-
-            state.products = data || [];
-            app.render(state.products);
-            
-        } catch (err) {
-            console.error("Erro ao carregar produtos:", err.message);
-            app.showStatusBar(`Erro: ${err.message}`, "err");
-        }
+        document.getElementById('loading-screen').style.display = 'none';
     },
 
-    // 2. Renderização usando Template Literals Otimizados
     render: (list) => {
-        const container = document.getElementById('products-list');
-        if (!container) return;
-
-        // Limpeza e verificação de lista vazia
-        if (list.length === 0) {
-            container.innerHTML = app.templates.emptyState();
-            return;
-        }
-
-        // Mapeia os produtos para o HTML
-        container.innerHTML = list.map(product => {
-            const { minPrice, hasStock } = app.utils.parseProductData(product);
-            const mainImg = app.utils.getImgUrl(product.image_url);
-
+        const div = document.getElementById('products-list');
+        div.innerHTML = list.map(p => {
+            let img = "https://via.placeholder.com/300";
+            try { 
+                const media = JSON.parse(p.image_url);
+                img = Array.isArray(media) ? media[0] : p.image_url;
+            } catch(e) {}
+            
             return `
-                <div class="card ${!hasStock ? 'out-of-stock' : ''}" onclick="app.openModal('${product.id}')">
-                    ${product.is_promo ? '<span class="tag-promo">OFERTA</span>' : ''}
-                    <div class="card-media">
-                        <img src="${mainImg}" loading="lazy" alt="${product.name}">
-                    </div>
+                <div class="card" onclick="app.openModal('${p.id}')">
+                    <img src="${img}">
                     <div class="card-info">
-                        <span class="category-label">${product.category}</span>
-                        <h4 class="product-name">${product.name}</h4>
-                        <div class="price-row">
-                            <span class="price-from">A partir de</span>
-                            <span class="price-value">R$ ${minPrice.toFixed(2)}</span>
-                        </div>
-                        <span class="tag-delivery">🚚 03-05 dias úteis</span>
+                        <strong>${p.name}</strong>
+                        <p>R$ ${parseFloat(JSON.parse(p.variations)[0].price).toFixed(2)}</p>
                     </div>
                 </div>
             `;
         }).join('');
     },
 
-    // 3. Utilitários para limpeza de código
-    utils: {
-        parseProductData: (p) => {
-            const vars = typeof p.variations === 'string' ? JSON.parse(p.variations) : p.variations;
-            const prices = vars?.map(v => parseFloat(v.price)) || [0];
-            const stock = vars?.reduce((acc, v) => acc + parseInt(v.stock), 0) || 0;
+    success: (msg) => {
+        const toast = document.getElementById('success-toast');
+        document.getElementById('st-text').innerText = msg;
+        toast.classList.add('active');
+        setTimeout(() => toast.classList.remove('active'), 3000);
+    },
+
+    toggleCart: () => { /* Lógica da sidebar */ }
+};
+
+const admin = {
+    showLogin: () => { app.showModal('admin-modal'); },
+
+    handleFileSelect: (input) => {
+        state.selectedFiles = Array.from(input.files);
+    },
+
+    save: async () => {
+        const btn = document.getElementById('btn-save');
+        const progContainer = document.getElementById('upload-progress-container');
+        const progBar = document.getElementById('upload-progress-bar');
+        const progText = document.getElementById('progress-percent');
+
+        btn.disabled = true;
+        let mediaUrls = [];
+
+        if (state.selectedFiles.length > 0) {
+            progContainer.style.display = 'block';
             
-            return {
-                minPrice: Math.min(...prices),
-                hasStock: stock > 0
-            };
-        },
-        getImgUrl: (urlJson) => {
-            try {
-                const media = JSON.parse(urlJson);
-                return Array.isArray(media) ? media[0] : urlJson;
-            } catch (e) { return urlJson || "https://via.placeholder.com/300"; }
+            for (let i = 0; i < state.selectedFiles.length; i++) {
+                const file = state.selectedFiles[i];
+                const fName = `prod_${Date.now()}_${i}`;
+                
+                await sb.storage.from('images').upload(fName, file);
+                
+                // Atualiza barra de progresso
+                const percent = Math.round(((i + 1) / state.selectedFiles.length) * 100);
+                progBar.style.width = percent + '%';
+                progText.innerText = percent + '%';
+
+                const { data } = sb.storage.from('images').getPublicUrl(fName);
+                mediaUrls.push(data.publicUrl);
+            }
         }
+
+        const payload = {
+            id: Date.now(),
+            name: document.getElementById('f-name').value,
+            image_url: JSON.stringify(mediaUrls),
+            variations: JSON.stringify([{ name: 'Padrão', price: document.getElementById('f-price-global').value, stock: 10 }])
+        };
+
+        const { error } = await sb.from('products').insert([payload]);
+        
+        if(!error) {
+            app.success("Produto salvo!");
+            progContainer.style.display = 'none';
+            app.load();
+        }
+        btn.disabled = false;
     }
 };
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', app.load);

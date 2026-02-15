@@ -1,33 +1,166 @@
-/* style.css - Melhorias Modernas */
+:root {
+    /* Paleta de Cores Premium */
+    --primary: #c48b78; /* Nude Sofisticado */
+    --primary-dark: #a06b5a;
+    --accent: #1a1a1a; /* Preto Puro para contraste */
+    --bg: #fcfcfc;
+    --glass: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.05);
+    --radius-lg: 24px;
+    --radius-md: 16px;
+}
+
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    font-family: 'Plus Jakarta Sans', sans-serif; 
+}
+
+body { 
+    background: var(--bg); 
+    color: var(--accent); 
+    line-height: 1.6;
+}
+
+/* --- HEADER GLASSMORPHISM --- */
+.header-floating {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 1200px;
+    padding: 15px 30px;
+    background: var(--glass);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    box-shadow: var(--shadow-soft);
+}
+
+/* --- HERO SECTION --- */
+.hero {
+    padding: 160px 20px 80px;
+    text-align: center;
+    background: radial-gradient(circle at top, #fff5f2 0%, transparent 70%);
+}
+
+.logo-hero {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid white;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 20px;
+    transition: transform 0.5s ease;
+}
+
+.hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 15px;
+}
+
+/* --- VITRINE & CARDS --- */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    padding: 40px 0;
+}
+
 .card {
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 24px;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    border: 1px solid #f0f0f0;
+    cursor: pointer;
 }
 
 .card:hover {
-    transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(196, 139, 120, 0.15);
-}
-
-.card-media {
-    position: relative;
-    overflow: hidden;
-    border-radius: 24px 24px 0 0;
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
 }
 
 .card img {
-    transition: transform 0.6s ease;
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    transition: transform 0.8s ease;
 }
 
 .card:hover img {
-    transform: scale(1.1);
+    transform: scale(1.05);
 }
 
-.out-of-stock {
-    filter: grayscale(0.8);
-    opacity: 0.7;
-    pointer-events: none;
+.card-info {
+    padding: 20px;
+    background: white;
+}
+
+.card-info strong {
+    display: block;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.card-info p {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.2rem;
+}
+
+/* --- BOTÕES MODERNOS --- */
+.btn-cta {
+    padding: 15px 40px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-cta:hover {
+    background: var(--primary);
+    transform: scale(1.05);
+}
+
+/* --- BARRA DE PROGRESSO DE UPLOAD --- */
+.progress-bg {
+    width: 100%;
+    height: 6px;
+    background: #eee;
+    border-radius: 10px;
+    margin-top: 5px;
+    overflow: hidden;
+}
+
+#upload-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s ease;
+}
+
+/* --- RESPONSIVIDADE --- */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2rem; }
+    .header-floating { padding: 10px 20px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+    .card img { height: 220px; }
 }

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2A Modas | Premium Store</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <p>Carregando 2A Modas...</p>
+    </div>
+
+    <div id="success-toast">
+        <div class="st-msg" id="st-text"></div>
+        <div class="st-progress-bar"></div>
+    </div>
+
+    <header class="header-floating">
+        <button class="login-btn-header" onclick="admin.showLogin()">
+            <i class="fas fa-user-circle"></i> Painel Admin
+        </button>
+        <button class="icon-btn" onclick="app.toggleCart()">
+            <i class="fas fa-shopping-bag"></i><span class="badge" id="cart-count">0</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <img src="logo.jpg" class="logo-hero">
+            <h1>2A Modas e Perfumes</h1>
+            <button class="btn-cta" onclick="app.openPromoModal()">✨ Ver Promoções</button>
+        </section>
+
+        <nav class="filters">
+            <button class="filter-btn active" onclick="app.filter('all', this)">Todos</button>
+            <button class="filter-btn" onclick="app.filter('feminino', this)">Feminino</button>
+            <button class="filter-btn" onclick="app.filter('infantil', this)">Infantil</button>
+            <button class="filter-btn" onclick="app.filter('perfumes', this)">Perfumes</button>
+        </nav>
+
+        <div id="products-list" class="grid"></div>
+    </main>
+
+    <div id="admin-modal" class="overlay">
+        <div class="box">
+            <div class="admin-nav">
+                <button onclick="admin.tab('prod')" class="admin-tab active">Novo Produto</button>
+                <button onclick="app.closeModal('admin-modal')" class="btn-modern outline">Fechar</button>
+            </div>
+            
+            <div id="tab-prod" style="padding:20px;">
+                <h3>Cadastro de Produto</h3>
+                <input type="text" id="f-name" class="input" placeholder="Nome do Produto">
+                <input type="number" id="f-price-global" class="input" placeholder="Preço">
+                <input type="file" id="f-file" multiple onchange="admin.handleFileSelect(this)">
+                
+                <div id="upload-progress-container" style="display:none; margin: 15px 0;">
+                    <small>Enviando: <span id="progress-percent">0%</span></small>
+                    <div class="progress-bg"><div id="upload-progress-bar"></div></div>
+                </div>
+
+                <button onclick="admin.save()" id="btn-save" class="btn-modern success">Salvar Produto</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
